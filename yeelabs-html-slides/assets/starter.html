@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>方案演示 V1</title>
+  <style>
+    :root{--paper:#f8f6ed;--ink:#193d31;--muted:#6b7c6e;--line:#cbd5c6;--height:100vh;--height:100dvh}
+    *{box-sizing:border-box}html,body{margin:0;height:100%;font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--paper)}
+    button,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}button:disabled{opacity:.35;cursor:default}button:focus-visible,select:focus-visible{outline:3px solid #bb8b45;outline-offset:2px}[hidden]{display:none!important}
+    .deck{height:var(--height);display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+    .deck-header,.deck-nav{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:9px clamp(16px,3vw,40px);background:#fcfbf5}
+    .deck-header{border-bottom:1px solid var(--line)}.deck-header strong{font-size:16px}.deck-header span{font-size:12px;color:var(--muted)}
+    .slide-viewport{min-height:0;overflow:auto;overscroll-behavior:contain}.slide{min-height:100%;padding:clamp(24px,5vw,64px);display:flex;flex-direction:column;justify-content:center}
+    .eyebrow{color:var(--muted);font-size:12px;letter-spacing:2px;margin:0 0 16px}h1{font-size:clamp(34px,5vw,64px);line-height:1.25;letter-spacing:-1px;margin:0 0 24px}h2{font-size:clamp(28px,3.3vw,44px);line-height:1.35;margin:0 0 24px}
+    .lead{font-size:clamp(18px,2vw,24px);max-width:42em;margin:0}.columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}.columns article{border-top:2px solid var(--line);padding-top:20px}.columns h3{font-size:21px;margin:0 0 12px}.columns p{margin:0;font-size:17px}.note{font-size:14px;color:var(--muted);margin-top:30px}
+    .deck-nav{border-top:1px solid var(--line);padding-bottom:max(9px,env(safe-area-inset-bottom))}.deck-nav button{width:44px;height:44px;border:1px solid var(--line);border-radius:7px;background:transparent;font-size:23px}.deck-nav button:last-child{background:var(--ink);color:var(--paper);border-color:var(--ink)}.page-controls{display:flex;align-items:center;gap:13px}.counter{min-width:56px;font-variant-numeric:tabular-nums;text-align:center;font-size:14px}.deck-nav select{max-width:min(45vw,360px);padding:8px;border:1px solid var(--line);background:transparent;border-radius:6px;font-size:13px}
+    @media(max-width:680px){.deck-header{padding:7px 18px}.slide{padding:28px 22px;justify-content:flex-start}.columns{grid-template-columns:1fr;gap:26px}.deck-nav{gap:8px;padding-inline:12px}.page-controls{gap:8px}.deck-nav select{max-width:43vw}h1{margin-top:24px}.counter{min-width:48px}}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+  </style>
+</head>
+<body>
+  <div class="deck">
+    <header class="deck-header"><strong>方案演示</strong><span>V1 · HTML slides</span></header>
+    <main class="slide-viewport" id="slide-viewport" data-slides-viewport aria-label="幻灯片内容">
+      <section class="slide" id="s1" data-slide data-title="核心结论" aria-labelledby="s1-title">
+        <p class="eyebrow">方案 / 核心结论</p><h1 id="s1-title">用清晰的一句话，<br>说明这份方案的主张。</h1>
+        <p class="lead">这里是演示模板内容。替换为用户确认的结论、目标人群及价值，不编造业务事实。</p>
+        <p class="note">页面较长时可上下滑动。翻页不会新增浏览历史。</p>
+      </section>
+      <section class="slide" id="s2" data-slide data-title="主要安排" aria-labelledby="s2-title" hidden>
+        <p class="eyebrow">方案 / 主要安排</p><h2 id="s2-title">把结论落实为可理解的安排</h2>
+        <div class="columns"><article><h3>先明确要解决的问题</h3><p>放入与本页结论直接相关的内容。手机端会改为纵向排列，并保留正文的正常字号。</p></article><article><h3>再说明下一步如何推进</h3><p>页面内容超出可视区域时，在正文区域内滚动。重要结论和限定条件都应完整保留。</p></article></div>
+        <p class="note">如果一页有多个主要结论，优先拆为多页；长表、依据和详细说明可放在附录。</p>
+      </section>
+    </main>
+    <nav class="deck-nav" data-slides-nav aria-label="演示导航"><select id="slide-menu" aria-label="选择幻灯片"></select><div class="page-controls"><button id="prev" aria-label="上一页">←</button><span id="counter" class="counter" aria-live="polite"></span><button id="next" aria-label="下一页">→</button></div></nav>
+  </div>
+  <script>
+    (()=>{
+      const slides=[...document.querySelectorAll('[data-slide]')], main=document.getElementById('slide-viewport'), menu=document.getElementById('slide-menu');
+      const prev=document.getElementById('prev'), next=document.getElementById('next');
+      let index=0;
+      slides.forEach((slide,i)=>menu.add(new Option((i+1)+' · '+slide.dataset.title,String(i))));
+      function render(value){
+        index=Math.max(0,Math.min(slides.length-1,value));
+        slides.forEach((slide,i)=>{slide.hidden=i!==index;slide.setAttribute('aria-hidden',String(i!==index));});
+        menu.value=String(index);prev.disabled=index===0;next.disabled=index===slides.length-1;
+        document.getElementById('counter').textContent=(index+1)+' / '+slides.length;
+        main.scrollTop=0;
+      }
+      function go(value){
+        value=Math.max(0,Math.min(slides.length-1,value));
+        if(value===index)return;
+        location.replace('#'+slides[value].id);render(value);
+      }
+      prev.addEventListener('click',()=>go(index-1));next.addEventListener('click',()=>go(index+1));menu.addEventListener('change',()=>go(Number(menu.value)));
+      document.addEventListener('keydown',event=>{
+        if(event.target.closest('input,textarea,select,[contenteditable]'))return;
+        if(event.key==='ArrowRight'){event.preventDefault();go(index+1);}
+        if(event.key==='ArrowLeft'){event.preventDefault();go(index-1);}
+        if(event.key==='Home'){event.preventDefault();go(0);}
+        if(event.key==='End'){event.preventDefault();go(slides.length-1);}
+      });
+      function fromHash(){const selected=slides.findIndex(slide=>'#'+slide.id===location.hash);render(selected<0?0:selected);}
+      function resize(){const viewport=window.visualViewport;if(viewport&&Math.abs(viewport.scale-1)>.01)return;document.documentElement.style.setProperty('--height',(viewport?.height||window.innerHeight)+'px');}
+      window.addEventListener('hashchange',fromHash);window.addEventListener('resize',resize);window.visualViewport?.addEventListener('resize',resize);
+      resize();fromHash();
+    })();
+  </script>
+</body>
+</html>
